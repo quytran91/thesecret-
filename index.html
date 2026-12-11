@@ -2663,7 +2663,8 @@ function soVeCauHoi(c){
   const ol = $('sv-ch'); ol.innerHTML = '';
   soHoi(c).forEach((q, i) => {
     const li = document.createElement('div'); li.className = 'so-ch';
-    li.textContent = (i + 1) + '. ' + q.replace('bạn', c.ten);
+    // câu 3 mở đầu bằng "Bạn" viết hoa — thay cả hai kiểu, không thì câu 1,2 gọi tên mà câu 3 lại "Bạn"
+    li.textContent = (i + 1) + '. ' + q.replace('Bạn', c.ten).replace('bạn', c.ten);
     ol.appendChild(li);
   });
 }
