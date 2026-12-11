@@ -679,6 +679,12 @@
   .mtong{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;font-size:13px;opacity:.8}
   .mtong b{font-size:20px;font-weight:800;color:var(--gold)}
   .mtick{width:52px;height:52px;border-radius:50%;margin:2px auto 10px;font-size:25px;display:flex;align-items:center;justify-content:center;background:rgba(46,204,143,.16);border:1px solid rgba(46,204,143,.35);color:#4ee39b}
+
+  .pe-btn{
+    flex:none;margin-left:8px;width:32px;height:32px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;opacity:.55;font-size:14px;
+  }
+  .pe-btn:active{opacity:1}
 </style>
 
 <!-- ================= HEADER ================= -->
@@ -947,6 +953,21 @@
       <button class="bgold" style="width:100%;margin-top:9px;padding:14px" onclick="mAdd()">Thêm lên kệ</button>
     </div>
   </section>
+
+  <!-- sửa / xoá một dòng đã manifest -->
+  <div class="ovl" id="ov-pedit"><div class="sheet">
+    <div class="grab"></div>
+    <h2>Sửa điều đã manifest</h2>
+    <p class="ms">Viết lại cho đúng ý bạn. Để trống ô số tiền nếu điều này là vô giá.</p>
+    <input class="in" type="text" id="pe-name" placeholder="Nội dung" style="margin-top:10px">
+    <input class="in" type="text" id="pe-amount" placeholder="Số tiền (để trống nếu vô giá)" style="margin-top:9px">
+    <input class="in" type="text" id="pe-date" placeholder="Ngày" style="margin-top:9px">
+    <button class="bglass" style="width:100%;margin-top:9px;padding:12px" onclick="pickSuaImg()">Đổi ảnh</button>
+    <p class="note" id="pe-img-note" style="margin-top:7px"></p>
+    <button class="bgold" style="width:100%;margin-top:12px;padding:15px" onclick="luuSuaManifest()">Lưu thay đổi</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="xoaManifest()">Xoá khỏi danh sách</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="hideOvl('ov-pedit')">Đóng</button>
+  </div></div>
 
   <!-- giỏ hàng -->
   <div class="ovl" id="ov-mgio"><div class="sheet">
@@ -1537,7 +1558,7 @@ function genTransfer(kind){
   };
 }
 function sentTotal(){ return (D.gives||[]).reduce((s,g)=>s+((g.sent&&!g.priceless)?g.amount:0),0); }
-const APP_VER = '6.11.0';
+const APP_VER = '6.12.0';
 /* Tiền tiêu ở Siêu thị gom vào D.shopChi — KHÔNG đẩy vào D.purchases, để danh sách
    "đã manifest" không bị loãng y như vé xổ số. */
 function bal(){ return D.checks.reduce((s,c)=>s+c.amount,0)+D.transfers.reduce((s,t)=>s+t.amount,0)-D.purchases.reduce((s,p)=>s+p.amount,0)-sentTotal()-(D.shopChi||0); }
@@ -2318,17 +2339,77 @@ async function kiemTraBanMoi(){
   }
 }
 
+/* ---- Sửa / xoá một dòng trong danh sách đã manifest ----
+   Nhiều dòng là lời khẳng định gõ vội, sai chính tả hoặc muốn viết lại cho đúng ý.
+   Trước đây chạm vào chỉ "sống lại khoảnh khắc" chứ không sửa được gì. */
+let pSuaIdx = -1, pSuaImgId;
+function moSuaManifest(i){
+  const p = D.purchases[i]; if(!p) return;
+  pSuaIdx = i; pSuaImgId = undefined;
+  $('pe-name').value = p.name || '';
+  // 0 đ là "vô giá" — để trống cho dễ hiểu, lưu lại vẫn thành 0
+  $('pe-amount').value = p.amount ? fmt(p.amount) : '';
+  $('pe-date').value = p.dateVN || '';
+  $('pe-img-note').textContent = p.imgId ? 'Đang có ảnh — chọn ảnh mới để đổi' : 'Chưa có ảnh';
+  $('ov-pedit').classList.add('show');
+}
+async function pickSuaImg(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    if(!inp.files[0]) return;
+    pSuaImgId = newId();
+    await idbPut(pSuaImgId, inp.files[0]);
+    $('pe-img-note').textContent = '✓ Ảnh mới: ' + inp.files[0].name;
+  };
+  inp.click();
+}
+async function luuSuaManifest(){
+  const p = D.purchases[pSuaIdx]; if(!p) return;
+  const ten = $('pe-name').value.trim();
+  if(!ten) return toast('Nội dung không được để trống');
+  const raw = $('pe-amount').value.trim();
+  let tien = 0;
+  if(raw){
+    tien = parseMoney(raw);
+    if(isNaN(tien) || tien < 0) return toast('Số tiền chưa hợp lệ (vd: 5 triệu, 500k) — để trống nếu vô giá');
+  }
+  p.name = ten;
+  p.amount = tien;
+  const ngay = $('pe-date').value.trim();
+  if(ngay) p.dateVN = ngay;
+  if(pSuaImgId !== undefined){ if(p.imgId) idbDel(p.imgId); p.imgId = pSuaImgId; }
+  save(); renderAll(); renderShop();
+  hideOvl('ov-pedit');
+  toast('✓ Đã cập nhật');
+}
+function xoaManifest(){
+  const p = D.purchases[pSuaIdx]; if(!p) return;
+  if(!confirm('Xoá "' + (p.name || '') + '" khỏi danh sách đã manifest?')) return;
+  if(p.imgId) idbDel(p.imgId);
+  D.purchases.splice(pSuaIdx, 1);
+  pSuaIdx = -1;
+  save(); renderAll(); renderShop();
+  hideOvl('ov-pedit');
+  toast('Đã xoá khỏi danh sách');
+}
+
 async function renderShop(){
   const box=$('shop-list'); box.innerHTML='';
   /* Vé xổ số mỗi kỳ một dòng thì chẳng mấy mà nó lấn hết những món bạn THẬT SỰ
      manifest được. Lọc khỏi danh sách, tiền thì vẫn trừ đủ như cũ. */
-  const ds = D.purchases.filter(p => !p.lt && !/^Vé Xổ Số Vũ Trụ/.test(p.name || ''));
+  /* Giữ kèm vị trí GỐC trong D.purchases — danh sách đã lọc và đảo ngược rồi,
+     không có nó thì bấm sửa sẽ nhằm vào dòng khác. */
+  const ds = D.purchases.map((p, i) => ({ p, i }))
+    .filter(x => !x.p.lt && !/^Vé Xổ Số Vũ Trụ/.test(x.p.name || ''));
   if(!ds.length) box.innerHTML='<div class="empty">Chưa mua món nào.</div>';
-  for(const p of [...ds].reverse().slice(0,30)){
+  for(const { p, i } of [...ds].reverse().slice(0,30)){
     const r=document.createElement('div'); r.className='grow-row';
     let th='<div class="thumb">✓</div>';
     if(p.imgId){ const u=await blobUrl(p.imgId); if(u) th='<div class="thumb" style="padding:0;overflow:hidden"><img src="'+u+'" style="width:100%;height:100%;object-fit:cover"></div>'; }
-    r.innerHTML=th+'<div class="g"><div class="t">'+esc(p.name)+'</div><div class="s">'+p.dateVN+'</div></div><span class="amt gold">'+fmt(p.amount)+'</span>';
+    r.innerHTML=th+'<div class="g"><div class="t">'+esc(p.name)+'</div><div class="s">'+p.dateVN+'</div></div>'
+      +'<span class="amt gold">'+fmt(p.amount)+'</span>'
+      +'<button class="pe-btn" title="Sửa">✎</button>';
+    r.querySelector('.pe-btn').addEventListener('click', e => { e.stopPropagation(); moSuaManifest(i); });
     // bấm vào món đã manifest → sống lại khoảnh khắc
     r.style.cursor='pointer';
     r.addEventListener('click',()=>relivePurchase(p));
