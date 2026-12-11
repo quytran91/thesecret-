@@ -685,6 +685,46 @@
     border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;opacity:.55;font-size:14px;
   }
   .pe-btn:active{opacity:1}
+
+  .so-cuon{
+    display:flex;align-items:center;gap:12px;padding:14px 15px;margin-bottom:9px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.035);
+  }
+  .so-cuon:active{background:rgba(255,255,255,.07)}
+  .so-cuon .so-bia{
+    flex:none;width:42px;height:52px;border-radius:5px 9px 9px 5px;display:grid;place-items:center;
+    color:var(--gold);font-size:15px;background:linear-gradient(135deg,rgba(215,181,109,.17),rgba(215,181,109,.05));
+    border:1px solid rgba(215,181,109,.26);border-left:3px solid rgba(215,181,109,.5);
+  }
+  .so-cuon .g{flex:1;min-width:0}
+  .so-cuon .t{font-size:15px;font-weight:600;margin-bottom:2px}
+  .so-cuon .s{font-size:12px;opacity:.5}
+  .so-cuon .ar{opacity:.3;font-size:19px}
+  .so-chip{
+    padding:8px 13px;border-radius:999px;cursor:pointer;font-size:13px;color:inherit;
+    border:1px solid rgba(215,181,109,.3);background:rgba(215,181,109,.07);
+  }
+  .so-trang{
+    padding:14px 15px;margin-bottom:9px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);
+  }
+  .so-ngay{font-size:11px;opacity:.45;letter-spacing:.06em;margin-bottom:7px}
+  .so-noi{font-size:14.5px;line-height:1.72;white-space:pre-wrap}
+  .so-tt{display:flex;gap:8px;margin-top:11px}
+  .so-nho{
+    padding:6px 13px;border-radius:9px;cursor:pointer;font-size:12px;color:inherit;opacity:.6;
+    border:1px solid rgba(255,255,255,.13);background:transparent;
+  }
+  .so-nho:active{opacity:1}
+  .so-ch{
+    font-size:13px;line-height:1.5;opacity:.62;padding:7px 0 7px 13px;
+    border-left:2px solid rgba(215,181,109,.38);margin-bottom:5px;
+  }
+  .so-doc{
+    font-size:15.5px;line-height:1.85;white-space:pre-wrap;margin-top:10px;padding:15px;
+    border-radius:14px;background:rgba(215,181,109,.06);border:1px solid rgba(215,181,109,.17);
+    max-height:46vh;overflow-y:auto;
+  }
 </style>
 
 <!-- ================= HEADER ================= -->
@@ -929,6 +969,7 @@
       <div class="menu-item" onclick="goSub('sub-ledger')"><span class="ic">◆</span> Tiền đã manifest <span class="ar">›</span></div>
       <div class="menu-item" onclick="goSub('sub-mart');renderMart()"><span class="ic">🛒</span> Siêu thị Vũ Trụ <span class="ar">›</span></div>
       <div class="menu-item" onclick="goSub('v-lotto');renderLotto()"><span class="ic">🎟</span> Xổ Số Vũ Trụ <span class="ar">›</span></div>
+      <div class="menu-item" onclick="renderSo();goSub('sub-so')"><span class="ic">✒</span> Cuốn sổ khía cạnh tích cực <span class="ar">›</span></div>
       <div class="menu-item" onclick="goSub('sub-life')"><span class="ic">▣</span> Cuộc sống của tôi <span class="ar">›</span></div>
       <div class="menu-item" onclick="goSub('sub-set')"><span class="ic">⚙</span> Cài đặt & Thông tin <span class="ar">›</span></div>
     </div>
@@ -953,6 +994,86 @@
       <button class="bgold" style="width:100%;margin-top:9px;padding:14px" onclick="mAdd()">Thêm lên kệ</button>
     </div>
   </section>
+
+  <!-- ===== Cuốn sổ những khía cạnh tích cực ===== -->
+  <section class="view" id="sub-so">
+    <button class="back" onclick="goTab('more')">‹ Quay lại</button>
+    <h2 class="vt">Cuốn sổ khía cạnh tích cực</h2>
+    <p class="vs">Mỗi cuốn dành cho một người, một điều khiến bạn thấy dễ chịu. Thi thoảng mở ra, viết thêm một trang về những gì bạn thích ở họ.</p>
+    <div id="so-list"></div>
+    <div class="empty" id="so-empty">Chưa có cuốn nào — mở cuốn đầu tiên bên dưới nhé.</div>
+    <div id="so-goiy-wrap" style="margin:4px 0 14px">
+      <p class="note" style="margin-bottom:8px">Hoặc chọn nhanh một cuốn:</p>
+      <div id="so-goiy" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+    </div>
+    <div class="card">
+      <div class="sh">Mở cuốn sổ mới</div>
+      <input class="in" type="text" id="so-ten" placeholder="Viết về ai, về điều gì? (vd: Vợ tôi)">
+      <button class="bgold" style="width:100%;margin-top:9px;padding:14px" onclick="taoCuon()">Mở cuốn sổ</button>
+    </div>
+  </section>
+
+  <section class="view" id="sub-sotrang">
+    <button class="back" onclick="renderSo();goSub('sub-so')">‹ Giá sách</button>
+    <h2 class="vt" id="sot-ten"></h2>
+    <p class="vs">Viết khi bạn đang thấy dễ chịu. Không cần dài, không cần hay — chỉ cần thật.</p>
+    <button class="bgold" style="width:100%;padding:14px;margin-bottom:14px" onclick="vietTrang()">✎ Viết thêm một trang</button>
+    <div id="sot-list"></div>
+    <div class="empty" id="sot-empty">Cuốn này còn trắng. Trang đầu tiên thường là trang dễ viết nhất.</div>
+    <div style="display:flex;gap:9px;margin-top:16px">
+      <button class="bglass" style="flex:1;padding:12px" onclick="doiTenCuon()">Đổi tên cuốn</button>
+      <button class="bglass" style="flex:1;padding:12px" onclick="xoaCuon()">Xoá cuốn này</button>
+    </div>
+  </section>
+
+  <!-- hỏi tâm trạng trước khi viết -->
+  <div class="ovl" id="ov-sotam"><div class="sheet">
+    <div class="grab"></div>
+    <h2>Bạn đang cảm thấy thế nào?</h2>
+    <p class="ms">Quy trình này cần bạn đang ở tâm trạng tạm ổn trở lên. Hỏi một lần trong ngày thôi.</p>
+    <button class="bgold" style="width:100%;margin-top:12px;padding:14px" onclick="chonTam(true)">Vui, biết ơn, tràn đầy</button>
+    <button class="bgold" style="width:100%;margin-top:9px;padding:14px" onclick="chonTam(true)">Bình thường, tạm ổn</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="chonTam(true)">Hơi bực bội, sốt ruột</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="chonTam(false)">Đang lo lắng, nặng lòng</button>
+  </div></div>
+
+  <!-- khuyên nhẹ khi tâm trạng đang thấp -->
+  <div class="ovl" id="ov-sokhuyen"><div class="sheet">
+    <div class="grab"></div>
+    <h2>Để lát nữa nhé</h2>
+    <p class="ms">Lúc đang nặng lòng mà cố nghĩ điều tích cực thì rất dễ thành tự dằn vặt — càng viết càng tụt. Nghe một bản nhạc bạn thích, đi bộ một vòng, uống ly nước. Khi nào nhẹ hơn một chút thì cuốn sổ vẫn ở đây.</p>
+    <button class="bgold" style="width:100%;margin-top:12px;padding:14px" onclick="hideOvl('ov-sokhuyen')">Được, để lát nữa</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="vanViet()">Tôi vẫn muốn viết</button>
+  </div></div>
+
+  <!-- đổi tên cuốn sổ -->
+  <div class="ovl" id="ov-sorename"><div class="sheet">
+    <div class="grab"></div>
+    <h2>Đổi tên cuốn sổ</h2>
+    <input class="in" type="text" id="sr-ten" style="margin-top:10px">
+    <button class="bgold" style="width:100%;margin-top:11px;padding:15px" onclick="luuTenCuon()">Lưu tên</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="hideOvl('ov-sorename')">Đóng</button>
+  </div></div>
+
+  <!-- khung viết -->
+  <div class="ovl" id="ov-soviet"><div class="sheet">
+    <div class="grab"></div>
+    <h2 id="sv-ten"></h2>
+    <div id="sv-ch" style="margin:10px 0 12px"></div>
+    <textarea class="in" id="sv-noi" style="min-height:190px" placeholder="Cứ để nó tự chảy ra. Đừng ép điều gì."></textarea>
+    <button class="bgold" id="sv-luu" style="width:100%;margin-top:11px;padding:15px" onclick="luuTrang()">Xong — cho tôi đọc lại</button>
+    <button class="bglass" style="width:100%;margin-top:9px;padding:13px" onclick="hideOvl('ov-soviet')">Đóng</button>
+  </div></div>
+
+  <!-- đọc lại ngay sau khi viết -->
+  <div class="ovl" id="ov-sodoc"><div class="sheet">
+    <div class="grab"></div>
+    <p class="note" style="letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px">Đọc lại ngay</p>
+    <h2 id="sd-ten"></h2>
+    <div class="so-doc" id="sd-noi"></div>
+    <p class="ms" style="margin-top:12px">Niềm vui không nằm ở lúc viết, nó nằm ở lúc bạn đọc lại và cảm nhận từng điều mình vừa viết. Đọc chậm thôi.</p>
+    <button class="bgold" style="width:100%;margin-top:12px;padding:15px" onclick="hideOvl('ov-sodoc')">Tôi đã đọc lại ✓</button>
+  </div></div>
 
   <!-- sửa / xoá một dòng đã manifest -->
   <div class="ovl" id="ov-pedit"><div class="sheet">
@@ -1558,7 +1679,7 @@ function genTransfer(kind){
   };
 }
 function sentTotal(){ return (D.gives||[]).reduce((s,g)=>s+((g.sent&&!g.priceless)?g.amount:0),0); }
-const APP_VER = '6.12.0';
+const APP_VER = '6.13.0';
 /* Tiền tiêu ở Siêu thị gom vào D.shopChi — KHÔNG đẩy vào D.purchases, để danh sách
    "đã manifest" không bị loãng y như vé xổ số. */
 function bal(){ return D.checks.reduce((s,c)=>s+c.amount,0)+D.transfers.reduce((s,t)=>s+t.amount,0)-D.purchases.reduce((s,p)=>s+p.amount,0)-sentTotal()-(D.shopChi||0); }
@@ -2337,6 +2458,167 @@ async function kiemTraBanMoi(){
     bao('không kiểm tra được');
     toast('Không kết nối được để kiểm tra — thử lại khi có mạng nhé');
   }
+}
+
+/* ================= CUỐN SỔ NHỮNG KHÍA CẠNH TÍCH CỰC =================
+   Quy trình thứ 8 trong "Cứ Xin Thì Sẽ Được" (Abraham Hicks). Mỗi cuốn sổ là MỘT
+   người hoặc MỘT điều khiến bạn thấy dễ chịu; mỗi trang là một lần bạn ngồi xuống
+   viết về nó. Ba điều quy trình nhấn mạnh mà app phải giữ:
+     1. Ba câu hỏi dẫn dắt — không có chúng thì chỉ là cái ô gõ chữ.
+     2. ĐỌC LẠI NGAY sau khi viết. Niềm vui nằm ở lúc đọc lại, không phải lúc viết.
+     3. Đừng làm quy trình này khi đang nặng lòng — cố nghĩ tích cực lúc đó
+        dễ thành tự dằn vặt. Hỏi tâm trạng mỗi ngày một lần, và vẫn để người
+        dùng tự quyết nếu họ muốn viết. */
+const SO_CAUHOI = [
+  'Tôi thích điều gì ở bạn?',
+  'Vì sao tôi yêu bạn nhiều đến vậy?',
+  'Những khía cạnh tích cực của bạn là gì?'
+];
+const SO_GOIY = ['Vợ tôi', 'Bố mẹ tôi', 'Công việc của tôi', 'Tiền bạc', 'Sức khoẻ của tôi', 'Ngôi nhà của tôi'];
+function soKC(){ if(!Array.isArray(D.soKC)) D.soKC = []; return D.soKC; }
+let soDangMo = null, soDangSuaTrang = null;
+
+function renderSo(){
+  const ds = soKC(), box = $('so-list'); box.innerHTML = '';
+  $('so-empty').style.display = ds.length ? 'none' : 'block';
+  $('so-goiy-wrap').style.display = ds.length ? 'none' : 'block';
+  if(!ds.length){
+    const g = $('so-goiy'); g.innerHTML = '';
+    SO_GOIY.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'so-chip'; b.textContent = t;
+      b.onclick = () => taoCuon(t);
+      g.appendChild(b);
+    });
+  }
+  // cuốn nào vừa được viết thì nằm trên
+  [...ds].sort((a, b) => (b.ts || 0) - (a.ts || 0)).forEach(c => {
+    const n = (c.notes || []).length;
+    const r = document.createElement('div'); r.className = 'so-cuon';
+    r.innerHTML = '<div class="so-bia">◆</div><div class="g"><div class="t">' + esc(c.ten) + '</div>'
+      + '<div class="s">' + (n ? n + ' trang · lần cuối ' + esc((c.notes[c.notes.length-1] || {}).dateVN || '') : 'chưa có trang nào') + '</div></div>'
+      + '<span class="ar">›</span>';
+    r.onclick = () => moCuon(c.id);
+    box.appendChild(r);
+  });
+}
+function taoCuon(tenSan){
+  const ten = (tenSan || $('so-ten').value).trim();
+  if(!ten) return toast('Cuốn sổ này viết về ai, về điều gì?');
+  const c = { id: newId(), ten: ten, ts: Date.now(), notes: [] };
+  soKC().push(c); save();
+  $('so-ten').value = '';
+  moCuon(c.id);
+}
+function moCuon(id){
+  soDangMo = id;
+  const c = soKC().find(x => x.id === id); if(!c) return;
+  $('sot-ten').textContent = c.ten;
+  renderSoTrang();
+  goSub('sub-sotrang');
+}
+function renderSoTrang(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  const box = $('sot-list'); box.innerHTML = '';
+  const ns = c.notes || [];
+  $('sot-empty').style.display = ns.length ? 'none' : 'block';
+  [...ns].reverse().forEach(n => {
+    const d = document.createElement('div'); d.className = 'so-trang';
+    d.innerHTML = '<div class="so-ngay">' + esc(n.dateVN || '') + '</div>'
+      + '<div class="so-noi">' + esc(n.t || '') + '</div>'
+      + '<div class="so-tt"><button class="so-nho" data-s="1">Sửa</button>'
+      + '<button class="so-nho" data-x="1">Xoá</button></div>';
+    d.querySelector('[data-s]').onclick = () => suaTrang(n.id);
+    d.querySelector('[data-x]').onclick = () => xoaTrang(n.id);
+    box.appendChild(d);
+  });
+}
+
+/* ---- hỏi tâm trạng: mỗi ngày một lần, và không chặn đường ai ---- */
+function vietTrang(){
+  if(localStorage.getItem('so_tam_ngay') === todayVN()) return moKhungViet();
+  $('ov-sotam').classList.add('show');
+}
+function chonTam(cao){
+  localStorage.setItem('so_tam_ngay', todayVN());
+  hideOvl('ov-sotam');
+  if(cao) return moKhungViet();
+  $('ov-sokhuyen').classList.add('show');
+}
+function vanViet(){ hideOvl('ov-sokhuyen'); moKhungViet(); }
+function moKhungViet(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  soDangSuaTrang = null;
+  $('sv-ten').textContent = c.ten;
+  $('sv-noi').value = '';
+  $('sv-luu').textContent = 'Xong — cho tôi đọc lại';
+  // ba câu hỏi, thay "bạn" bằng đúng tên cuốn sổ cho nó thân
+  const ol = $('sv-ch'); ol.innerHTML = '';
+  SO_CAUHOI.forEach(q => {
+    const li = document.createElement('div'); li.className = 'so-ch';
+    li.textContent = q.replace('bạn', c.ten);
+    ol.appendChild(li);
+  });
+  $('ov-soviet').classList.add('show');
+  setTimeout(() => $('sv-noi').focus(), 260);
+}
+function suaTrang(id){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  const n = (c.notes || []).find(x => x.id === id); if(!n) return;
+  soDangSuaTrang = id;
+  $('sv-ten').textContent = c.ten;
+  $('sv-noi').value = n.t || '';
+  $('sv-luu').textContent = 'Lưu thay đổi';
+  $('ov-soviet').classList.add('show');
+}
+function luuTrang(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  const t = $('sv-noi').value.trim();
+  if(!t) return toast('Trang còn trống');
+  if(!Array.isArray(c.notes)) c.notes = [];
+  if(soDangSuaTrang){
+    const n = c.notes.find(x => x.id === soDangSuaTrang);
+    if(n) n.t = t;
+    soDangSuaTrang = null;
+    c.ts = Date.now(); save(); renderSoTrang(); hideOvl('ov-soviet');
+    return toast('✓ Đã lưu');
+  }
+  c.notes.push({ id: newId(), t: t, ts: Date.now(), dateVN: todayVN() });
+  c.ts = Date.now(); save(); renderSoTrang();
+  hideOvl('ov-soviet');
+  // Abraham Hicks dặn phải đọc lại ngay — đây mới là chỗ rung động được nâng lên
+  $('sd-ten').textContent = c.ten;
+  $('sd-noi').textContent = t;
+  $('ov-sodoc').classList.add('show');
+}
+function xoaTrang(id){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  if(!confirm('Xoá trang này khỏi cuốn "' + c.ten + '"?')) return;
+  c.notes = (c.notes || []).filter(x => x.id !== id);
+  save(); renderSoTrang(); toast('Đã xoá trang');
+}
+function doiTenCuon(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  $('sr-ten').value = c.ten;
+  $('ov-sorename').classList.add('show');
+  setTimeout(() => $('sr-ten').focus(), 260);
+}
+function luuTenCuon(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  const t = $('sr-ten').value.trim();
+  if(!t) return toast('Tên không được để trống');
+  c.ten = t; save();
+  $('sot-ten').textContent = t;
+  renderSo(); hideOvl('ov-sorename');
+  toast('✓ Đã đổi tên');
+}
+function xoaCuon(){
+  const c = soKC().find(x => x.id === soDangMo); if(!c) return;
+  const n = (c.notes || []).length;
+  if(!confirm('Xoá cuốn "' + c.ten + '"' + (n ? ' cùng ' + n + ' trang bên trong' : '') + '? Không lấy lại được.')) return;
+  D.soKC = soKC().filter(x => x.id !== soDangMo);
+  soDangMo = null; save(); renderSo(); goSub('sub-so');
+  toast('Đã xoá cuốn sổ');
 }
 
 /* ---- Sửa / xoá một dòng trong danh sách đã manifest ----
