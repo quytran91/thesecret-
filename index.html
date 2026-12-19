@@ -265,8 +265,8 @@
   /* ===== MARKET ===== */
   #market{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
   .prod{background:var(--glass);border:1px solid var(--bord);border-radius:18px;overflow:hidden;box-shadow:var(--shadow),var(--hl);display:flex;flex-direction:column;position:relative}
-  .prod .ph{height:104px;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden}
-  .prod .ph img{width:100%;height:100%;object-fit:cover}
+  .prod .ph{position:relative;height:128px;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden}
+  .prod .ph img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;padding:8px}
   .prod .nm{padding:9px 11px 1px;font-size:12px;font-weight:700}
   .prod .pr{padding:0 11px;font-size:11px;color:var(--gold2);font-weight:800}
   .prod button{margin:9px 11px 11px;padding:9px;border:none;border-radius:13px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.4px;color:#171204;background:var(--ggrad)}
@@ -665,8 +665,15 @@
   /* ===== Siêu thị Vũ Trụ (bản web) ===== */
   #mart-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
   .mcard{background:var(--card,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-  .mph{height:104px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-  .mph img{width:100%;height:100%;object-fit:cover}
+  .mph{position:relative;height:128px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+  .mph img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;padding:8px}
+  /* Ảnh đủ mọi tỉ lệ: bìa sách đứng, đồng hồ vuông, máy pha cà phê ngang.
+     object-fit:cover cắt mất đầu đuôi, nên để contain cho thấy trọn món và lót
+     sau chính nó phóng to + làm mờ để hai bên không trống hoác. */
+  .ph-nen{
+    position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;
+    filter:blur(18px) saturate(1.35);opacity:.42;transform:scale(1.25);
+  }
   .mnm{padding:9px 11px 1px;font-size:13px;font-weight:600;line-height:1.3}
   .mpr{padding:0 11px;font-size:12.5px;font-weight:700;color:var(--gold)}
   .mlan{padding:3px 11px 0;font-size:10.5px;font-weight:600;color:var(--gold)}
@@ -1721,7 +1728,7 @@ function genTransfer(kind){
   };
 }
 function sentTotal(){ return (D.gives||[]).reduce((s,g)=>s+((g.sent&&!g.priceless)?g.amount:0),0); }
-const APP_VER = '6.14.0';
+const APP_VER = '6.15.0';
 /* Tiền tiêu ở Siêu thị gom vào D.shopChi — KHÔNG đẩy vào D.purchases, để danh sách
    "đã manifest" không bị loãng y như vé xổ số. */
 function bal(){ return D.checks.reduce((s,c)=>s+c.amount,0)+D.transfers.reduce((s,t)=>s+t.amount,0)-D.purchases.reduce((s,p)=>s+p.amount,0)-sentTotal()-(D.shopChi||0); }
@@ -2238,6 +2245,14 @@ function addDesire(){
   save(); renderAll();
   toast('✦ Yêu cầu đã gửi đến Vũ Trụ — món đồ đang chờ trong chợ!');
 }
+/* Ảnh để contain nên hai bên còn trống — lấy chính nó phóng to, làm mờ, lót vào sau. */
+function lotNenAnh(hop, u){
+  if(!hop || !u) return;
+  const nen = document.createElement('div');
+  nen.className = 'ph-nen';
+  nen.style.backgroundImage = 'url("' + u.split('"').join('%22') + '")';
+  hop.insertBefore(nen, hop.firstChild);
+}
 async function renderMarket(){
   const g=$('market'); g.innerHTML='';
   const items=D.desires.filter(d=>!d.done);
@@ -2246,7 +2261,7 @@ async function renderMarket(){
     const idx=D.desires.indexOf(d);
     const card=document.createElement('div'); card.className='prod';
     const ph=document.createElement('div'); ph.className='ph';
-    if(d.imgId){ const u=await blobUrl(d.imgId); if(u){ const im=document.createElement('img'); im.src=u; ph.appendChild(im);} else ph.textContent='✦'; }
+    if(d.imgId){ const u=await blobUrl(d.imgId); if(u){ const im=document.createElement('img'); im.src=u; ph.appendChild(im); lotNenAnh(ph,u); } else ph.textContent='✦'; }
     else ph.textContent='✦';
     const nm=document.createElement('div'); nm.className='nm'; nm.textContent=d.name;
     const pr=document.createElement('div'); pr.className='pr'; pr.textContent=d.price?fmt(d.price):'Vô giá';
@@ -2376,13 +2391,15 @@ async function renderMart(){
   for(const m of ke){
     const d=document.createElement('div'); d.className='mcard';
     let ph='<div class="mph">🛍</div>';
-    if(m.imgId){ const u=await blobUrl(m.imgId); if(u) ph='<div class="mph"><img src="'+u+'"></div>'; }
+    let nenU = null;
+    if(m.imgId){ const u=await blobUrl(m.imgId); if(u){ ph='<div class="mph"><img src="'+u+'"></div>'; nenU=u; } }
     d.innerHTML=ph
       +'<div class="mnm">'+esc(m.name)+'</div>'
       +'<div class="mpr">'+fmt(m.amount)+'</div>'
       +(m.lan?'<div class="mlan">✦ Đã sở hữu '+m.lan+' lần</div>':'<div class="mlan mo">Chưa mua lần nào</div>')
       +'<button class="bgold mbtn" data-them="'+esc(m.id)+'">Thêm vào giỏ</button>'
       +'<button class="bglass mbtn mbo" data-bo="'+esc(m.id)+'">Bỏ khỏi kệ</button>';
+    if(nenU) lotNenAnh(d.querySelector('.mph'), nenU);
     g.appendChild(d);
   }
   $('m-cart-n').textContent=mSo();
